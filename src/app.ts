@@ -83,12 +83,30 @@ class App {
       const events = Array.isArray(args[0]) ? args[0] : [args[0]];
       const component = args[1];
 
+      let loading: Promise<void> | undefined;
+
+      const loadComponent = async () => {
+        let module: Awaited<ReturnType<typeof component>>;
+
+        try {
+          module = await component();
+        } catch (error) {
+          // Let a later trigger retry the import
+          loading = undefined;
+          throw error;
+        }
+
+        module.default(element, context);
+
+        this.components.set(element, 'mounted');
+        mounted.run();
+      };
+
       const mountComponent = async () => {
         if (this.components.get(element) === 'created') {
-          (await component()).default(element, context);
-
-          this.components.set(element, 'mounted');
-          mounted.run();
+          // Triggers arriving while the import is in flight share the same load
+          loading ??= loadComponent();
+          await loading;
         }
 
         triggered.run();
