@@ -1,4 +1,4 @@
-import type { ComponentState } from './component';
+import type { ComponentCallback, ComponentState } from './component';
 import type { AppContext, Context } from './context';
 import type { Events, EventStore } from './event-store';
 import type { Hook } from './hook';
@@ -72,6 +72,18 @@ class App {
     };
   }
 
+  private initializeComponent(
+    element: HTMLElement,
+    component: ComponentCallback,
+    context: Context,
+    mounted: Hook,
+  ): void {
+    component(element, context);
+
+    this.components.set(element, 'mounted');
+    mounted.run();
+  }
+
   private createComponent(element: HTMLElement, args: LoaderArguments): void {
     const mounted = App.createHook();
     const triggered = App.createHook();
@@ -96,10 +108,7 @@ class App {
           throw error;
         }
 
-        module.default(element, context);
-
-        this.components.set(element, 'mounted');
-        mounted.run();
+        this.initializeComponent(element, module.default, context, mounted);
       };
 
       const mountComponent = async () => {
@@ -122,10 +131,7 @@ class App {
 
       events.forEach(executeCustomLoader);
     } else {
-      args(element, context);
-      this.components.set(element, 'mounted');
-
-      mounted.run();
+      this.initializeComponent(element, args, context, mounted);
       triggered.run();
     }
   }
