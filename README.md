@@ -185,3 +185,15 @@ declare module '@grafikr/components' {
 
 export {};
 ```
+
+## Development
+
+Requires [Bun](https://bun.com) 1.5 or later. There are no dependencies to install.
+
+```bash
+$ bun run build  # Build to lib/
+$ bun run dev    # Build and watch
+$ bun check      # Type check
+$ bun lint       # Lint (--fix to apply fixes)
+$ bun fmt        # Format (--check to only verify)
+```
