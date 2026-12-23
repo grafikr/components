@@ -1,6 +1,6 @@
 import type { ComponentState } from './component';
 import type { AppContext, Context } from './context';
-import type { EventStore, Events } from './event-store';
+import type { Events, EventStore } from './event-store';
 import type { Hook } from './hook';
 import type { LoaderArguments, LoaderCallback, LoaderList } from './loader';
 
